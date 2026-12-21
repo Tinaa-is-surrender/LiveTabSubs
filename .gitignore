@@ -8,3 +8,5 @@ LiveTabSubs *.txt
 
 .vscode/
 __pycache__/
+
+/LiveTabSubs.zip

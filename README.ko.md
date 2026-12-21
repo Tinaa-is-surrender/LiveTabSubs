@@ -2,6 +2,8 @@
 
 [English](README.md) | **한국어**
 
+<h1 align="center"><a href="https://github.com/Tinaa-is-surrender/LiveTabSubs/releases/latest/download/LiveTabSubs.zip">⬇ DOWNLOAD ⬇</a></h1>
+
 브라우저 탭에서 나오는 소리를 내 PC에서 알아듣고 번역 자막으로 보여 주는 확장 프로그램입니다.
 자막 언어는 영어, 한국어, 일본어, 중국어(간체) 중에서 고릅니다. 화면은 영어로 되어 있습니다. 소리와 번역문은 인터넷으로 보내지 않습니다.
 
@@ -22,7 +24,7 @@ RTX 4060 Ti 8GB, Ryzen 7 9800X3D 한 대에서만 시험했습니다. 다른 GPU
 
 ## 설치
 
-1. **Releases에서 `LiveTabSubs-v버전.zip`을 받아 원하는 곳에 풉니다.** 푼 폴더가 그대로 설치 위치가 되며 약 16GB가 필요합니다.
+1. **[`LiveTabSubs.zip`을 받아](https://github.com/Tinaa-is-surrender/LiveTabSubs/releases/latest/download/LiveTabSubs.zip) 원하는 곳에 풉니다.** 푼 폴더가 그대로 설치 위치가 되며 약 16GB가 필요합니다.
 2. **`install.bat`을 실행합니다.** 필요한 Python과 부품을 이 폴더 안에 받고 GPU를 확인합니다. 관리자 권한은 필요 없습니다.
 3. **확장 프로그램을 넣습니다.** `chrome://extensions`(Edge는 `edge://extensions`)에서 `개발자 모드`를 켜고, `압축해제된 확장 프로그램을 로드`를 눌러 `chrome-extension` 폴더를 고릅니다.
 4. **자동으로 열리는 설정 탭에서 모듈을 받습니다.** `Speech recognition`(음성 인식, 필수)과 `Translation`(번역)을 받아 고르고, `Subtitle language`(자막 언어)를 확인한 뒤 `Save`를 누릅니다. `Vocal separation`(보컬 분리)과 `Sound detection`(소리 구분)도 함께 쓰는 것을 추천합니다.

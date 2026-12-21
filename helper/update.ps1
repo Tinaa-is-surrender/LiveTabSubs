@@ -35,7 +35,7 @@ if (Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $
 }
 
 Write-Host "Downloading version $Latest..."
-$Asset = $Release.assets | Where-Object { $_.name -eq "LiveTabSubs-v$Latest.zip" }
+$Asset = $Release.assets | Where-Object { $_.name -eq 'LiveTabSubs.zip' }
 if (-not $Asset -or $Asset.digest -notmatch '^sha256:[0-9a-f]{64}$') { Stop-Update 'The release has no usable download.' }
 Remove-Tmp
 New-Item -ItemType Directory $Backup | Out-Null

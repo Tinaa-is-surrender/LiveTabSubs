@@ -30,7 +30,9 @@ function Stop-Install($Text) {
     Write-Host "`nInstallation stopped: $Text" -ForegroundColor Red
     exit 1
 }
+function Write-Step($Number, $Text) { Write-Host "`n[$Number/4] $Text" -ForegroundColor Cyan }
 $Tmp = Join-Path $Dir 'tmp'
+Write-Step 1 'Checking your PC...'
 if ($Dir -match '[\[\]]') { Stop-Install 'The folder path contains [ or ]. Rename the folder and run this again.' }
 # The deepest installed file adds 158 characters, and Windows allows 260.
 if ($Dir.Length -gt 95) { Stop-Install 'The folder path is too long. Move the LiveTabSubs folder somewhere shorter and run this again.' }
@@ -49,6 +51,7 @@ New-Item -ItemType Directory $Tmp | Out-Null
 # Needs up to 4GB: the default would fill C: even when installing on another drive.
 $env:TEMP = $env:TMP = $Tmp
 
+Write-Step 2 'Preparing Python (kept inside this folder)...'
 $Py = Join-Path $Dir '.venv\Scripts\python.exe'  # older installs used .venv
 if (-not (Test-Path $Py)) {
     $PyDir = Join-Path $Dir 'python'
@@ -56,7 +59,7 @@ if (-not (Test-Path $Py)) {
     if (-not (Test-Path $Py)) {
         $Free = (New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($Dir))).AvailableFreeSpace
         if ($Free -lt 16GB) { Stop-Install ('Not enough disk space. About 16GB is needed including models, but only {0:N0}GB is free.' -f ($Free / 1GB)) }
-        Write-Host 'Downloading Python 3.14.0 (about 15MB)...'
+        Write-Host '  Downloading Python 3.14.0 (about 15MB)...'
         $Zip = Join-Path $Dir 'python-download.zip'
         $New = Join-Path $Dir 'python-new'
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -71,12 +74,28 @@ if (-not (Test-Path $Py)) {
     & $Py -m ensurepip | Out-Null
     if ($LASTEXITCODE -ne 0) { Stop-Install 'Could not set up pip. Delete the helper\python folder and run this again.' }
 }
-Write-Host 'Checking and installing components. The first time takes a few minutes (about 7GB on disk)...'
+Write-Step 3 'Installing components...'
+$Requirements = Join-Path $Dir 'requirements.txt'
+$Total = @(Select-String -LiteralPath $Requirements -Pattern '==').Count
+$Seen = 0
+$Line = ''
 # --no-deps: requirements.txt is already the full list.
-& $Py -m pip install --disable-pip-version-check --no-cache-dir --require-hashes --only-binary :all: --no-deps -r (Join-Path $Dir 'requirements.txt')
+& $Py -m pip install --disable-pip-version-check --no-warn-script-location --progress-bar raw --no-cache-dir --require-hashes --only-binary :all: --no-deps -r $Requirements | ForEach-Object {
+    switch -Regex ($_) {
+        '^(Collecting|Requirement already satisfied:) ([^=\s]+)' { $Seen++; $Item = $Matches[2] }
+        '^\s+Downloading .*\((.+)\)$' {
+            if ($Line) { Write-Host '' }
+            $Line = "  ($Seen/$Total) Downloading $Item, $($Matches[1])"
+            Write-Host -NoNewline $Line
+        }
+        '^Progress (\d+) of (\d+)' { Write-Host -NoNewline ("`r$Line  {0,3:N0}%" -f (100 * $Matches[1] / $Matches[2])) }
+        '^Installing collected packages' { Write-Host "`n  Downloads finished. Unpacking them now (about 7GB the first time). This can take a few minutes with no progress shown, so please keep this window open..." }
+    }
+}
 if ($LASTEXITCODE -ne 0) { Stop-Install 'Could not install the components. Check your internet connection and disk space, then run this again.' }
 Remove-Item -LiteralPath $Tmp -Recurse -Force -Confirm:$false -ErrorAction SilentlyContinue
-Write-Host 'Checking the GPU...'
+if (-not $Line) { Write-Host '  All components are already installed.' }
+Write-Step 4 'Checking your GPU...'
 & $Py -c 'import torch, onnxruntime'
 if ($LASTEXITCODE -ne 0) { Stop-Install 'The components do not load. Close your browser, delete the helper\python folder and run this again.' }
 & $Py -c 'import torch; torch.zeros(1).cuda() + 1; print(torch.cuda.get_device_name(0))'

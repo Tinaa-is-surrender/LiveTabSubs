@@ -2,6 +2,8 @@
 
 **English** | [한국어](README.ko.md)
 
+<h1 align="center"><a href="https://github.com/Tinaa-is-surrender/LiveTabSubs/releases/latest/download/LiveTabSubs.zip">⬇ DOWNLOAD ⬇</a></h1>
+
 A browser extension that recognizes the sound of a browser tab on your own PC and shows it as translated subtitles.
 Subtitles can be in English, Korean, Japanese or Simplified Chinese. The interface is in English. Audio and translations are never sent over the internet.
 
@@ -22,7 +24,7 @@ Tested on a single PC with an RTX 4060 Ti 8GB and a Ryzen 7 9800X3D. Reports fro
 
 ## Install
 
-1. **Download `LiveTabSubs-vVERSION.zip` from Releases and extract it anywhere you like.** The extracted folder is where the program stays, and it needs about 16GB.
+1. **[Download `LiveTabSubs.zip`](https://github.com/Tinaa-is-surrender/LiveTabSubs/releases/latest/download/LiveTabSubs.zip) and extract it anywhere you like.** The extracted folder is where the program stays, and it needs about 16GB.
 2. **Run `install.bat`.** It downloads Python and the other components into this folder and checks your GPU. No administrator rights are needed.
 3. **Add the extension.** Open `chrome://extensions` (`edge://extensions` in Edge), turn on `Developer mode`, click `Load unpacked` and choose the `chrome-extension` folder.
 4. **Download modules in the settings tab that opens by itself.** Download and select `Speech recognition` (required) and `Translation`, check `Subtitle language`, then press `Save`. `Vocal separation` and `Sound detection` are recommended too.
