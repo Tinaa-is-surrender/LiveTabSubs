@@ -1,0 +1,10 @@
+# Private speech logs: never commit
+/log/
+LiveTabSubs *.txt
+
+/PLAN.md
+/readme
+/main.js
+
+.vscode/
+__pycache__/

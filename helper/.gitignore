@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+com.livetabsubs.helper*.json
+models/
+vendor/llama.cpp-*
+python/
+tmp/
+crash.log
+/python-*

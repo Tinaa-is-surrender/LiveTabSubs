@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>LiveTabSubs Settings</title>
+    <meta name="manifest.open_in_tab" content="true" />
+    <style>
+      :root { color-scheme: light dark; --line: light-dark(#d9dce1, #3a3d44); --dim: light-dark(#5b616b, #a3a9b4);
+        --on: light-dark(#1a6fd4, #5aa2f5); --bad: light-dark(#b3261e, #ff9d94); --soft: light-dark(#f3f5f8, #25272c);
+        --bg: light-dark(#f4f5f7, #141518); --panel: light-dark(#fff, #1d1e22); }
+      body { margin: 0; font: 15px/1.55 system-ui, sans-serif; background: var(--bg); color: light-dark(#17191d, #eceef2); }
+      main { max-width: 760px; margin: 0 auto; padding: 24px 24px 0; }
+      .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; margin-top: 18px;
+        box-shadow: 0 2px 12px light-dark(rgb(0 0 0 / .05), rgb(0 0 0 / .3)); }
+      h2 { margin: 0 0 4px; font-size: 19px; }
+      h3 { margin: 24px 0 2px; font-size: 16px; }
+      .sub { color: var(--dim); font-size: 13px; margin: 0; }
+      select { font: inherit; margin-top: 10px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px;
+        background: var(--soft); color: inherit; }
+      button { font: inherit; padding: 5px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--soft);
+        color: inherit; cursor: pointer; }
+      button:disabled { opacity: .5; cursor: default; }
+      #save:not(:disabled) { background: var(--on); border-color: var(--on); color: light-dark(#fff, #10131a); font-weight: 600; }
+      :focus-visible { outline: 2px solid var(--on); outline-offset: 2px; }
+      .model { border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; margin-top: 8px; }
+      .model.pick { cursor: pointer; }
+      .model.pick:hover { background: var(--soft); }
+      .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 32px; flex-wrap: wrap; }
+      .model progress { display: block; width: 100%; height: 8px; margin-top: 8px; accent-color: var(--on); }
+      .model progress + .sub { margin-top: 2px; }
+      .model:has(input:checked) { border-color: var(--on); }
+      .model label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+      .model input { accent-color: var(--on); width: 17px; height: 17px; margin: 0; }
+      .right { display: flex; align-items: center; gap: 12px; text-align: right; }
+      .state { font-size: 13px; color: var(--dim); overflow-wrap: anywhere; }
+      .del { flex: none; position: relative; overflow: hidden; touch-action: none; user-select: none; }
+      .del span { position: relative; }
+      .del:not(:disabled):hover { background: #e8710a; border-color: #e8710a; color: #fff; }
+      .del::before { content: ''; position: absolute; inset: 0; width: 0; background: #c5221f; }
+      .del.hold::before { width: 100%; transition: width 1.6s linear; } /* keep in sync with HOLD_MS in main.ts */
+      a { color: var(--on); }
+      .bar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 12px; margin-top: 24px; padding: 12px 0;
+        background: var(--bg); border-top: 1px solid var(--line); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>LiveTabSubs Settings</h1>
+      <section class="panel">
+        <h2>Subtitle language</h2>
+        <p class="sub">Speech is translated into this language. Speech already in this language is shown as is.</p>
+        <select id="target" aria-label="Subtitle language"></select>
+      </section>
+      <section class="panel">
+        <h2>Spoken language</h2>
+        <p class="sub">Pick the main language of the stream to recognize it better. Other languages mixed in are still written down.
+          Auto detects the language by itself and leaves out speech it is unsure about.</p>
+        <select id="language" aria-label="Spoken language"><option value="">Auto</option></select>
+      </section>
+      <section class="panel">
+        <h2>Speech recognition device</h2>
+        <p class="sub">CPU saves about 2.4GB of GPU memory (VRAM), which helps when gaming. An NVIDIA GPU is still required.
+          It uses more CPU and about 8GB of RAM, and subtitles may lag on a slow CPU.</p>
+        <select id="asrDevice" aria-label="Speech recognition device"><option value="gpu">GPU</option><option value="cpu">CPU</option></select>
+      </section>
+      <section class="panel">
+        <h2>Modules</h2>
+        <p>Download a model, then select it to use it. The translator restarts automatically when you change models and save.</p>
+        <p>Models are downloaded from their original source (Hugging Face, and GitHub for the translation runtime) at a fixed version and verified before use. The list may be updated from time to time.</p>
+        <p id="modelStatus" class="sub" role="status" aria-live="polite"></p>
+        <button id="reconnect" type="button" hidden>Reconnect</button>
+        <div id="kinds"></div>
+        <p class="sub" style="margin-top: 20px">Built with PLaMo. The PLaMo translation models are under the
+          <a href="https://huggingface.co/pfnet/plamo-3-translate-2b-GGUF/blob/main/LICENSE/en" target="_blank" rel="noopener">PLaMo Community License</a>:
+          read it before downloading. Personal, non-commercial use is free; commercial use has extra conditions.</p>
+      </section>
+      <section class="panel">
+        <h2>Developer mode</h2>
+        <div class="model">
+          <label><input type="checkbox" role="switch" id="devMode" /><strong>Developer mode</strong></label>
+          <p class="sub">Shows the log and log file settings in the extension popup.</p>
+        </div>
+      </section>
+      <div class="bar">
+        <button id="save" type="button" disabled>Save</button>
+        <span id="saveNote" class="sub" aria-live="polite"></span>
+      </div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
